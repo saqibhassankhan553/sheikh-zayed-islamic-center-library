@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% import "_ui.html" as ui with context %}
+{% block title %}Find a book{% endblock %}
+{% block body %}
+<div class="hall">
+  <section class="hero">
+    <p class="day">Welcome</p>
+    <h1><label for="find">Which book are you looking for?</label></h1>
+    <div class="findbox"><input id="find" type="search" autocomplete="off" placeholder="Type a title, author or ISBN"><ul id="found" class="found" aria-live="polite"></ul></div>
+    <p>Or choose a bookcase to look through that subject.</p>
+  </section>
+  {{ ui.hall(subjects) }}
+</div>
+{% endblock %}

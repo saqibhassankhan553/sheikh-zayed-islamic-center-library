@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% import "_ui.html" as ui with context %}
+{% block title %}{{ case.name }}{% endblock %}
+{% set keep = {'category_id': case.id, 'section': section} %}
+{% block body %}
+<div class="tone{{ case.tone }}">
+<div class="panel"><div class="head"><div><h1>{{ case.name }}</h1><p class="hint">{% if pg.total %}Books {{ pg.first|n }} to {{ pg.last|n }} of {{ pg.total|n }}, in A to Z order{% else %}No books here yet{% endif %}</p></div>
+  <div class="row">{% if not reading %}<a class="btn small" href="{{ url_for('books', add='book', section=section) }}">Add a book</a>{% endif %}<a class="btn small plain" href="{{ url_for('reader' if reading else 'dashboard') }}">All subjects</a></div></div>
+{% if parts|length > 1 %}<nav class="labels" aria-label="Sections"><a href="{{ url_for('subject', category_id=case.id) }}" {% if not section %}aria-current="page"{% endif %}>All</a>{% for p in parts %}<a href="{{ url_for('subject', category_id=case.id, section=p.section_id) }}" {% if section == p.section_id %}aria-current="page"{% endif %}>{{ p.section_name }} <small>{{ p.n|n }}</small></a>{% endfor %}</nav>{% endif %}
+{% if letters|length > 1 and (pg.pages > 1 or letter) %}<nav class="letters" aria-label="First letter"><a href="{{ url_for('subject', **keep) }}" {% if not letter %}aria-current="page"{% endif %}>All</a>{% for x in letters %}<a href="{{ url_for('subject', letter=x.letter, **keep) }}" {% if letter == x.letter %}aria-current="page"{% endif %} aria-label="{{ x.letter }}, {{ x.n }} books">{{ x.letter }}</a>{% endfor %}</nav>{% endif %}
+</div>
+<div class="bookcase">
+  <p class="sign">{{ parts|selectattr('section_id','equalto',section)|map(attribute='section_name')|first if section else case.name }}{% if letter %}, {{ letter }}{% endif %}</p>
+  <ul class="rack">
+    {% for b in books %}
+    <li><button type="button" class="spine cloth{{ b.cloth }} {{ '' if b.free_copies else 'gone' }} {{ 'here' if b.book_id == show }}" style="width:{{ b.width }}px;height:{{ b.height }}px"
+      data-book="{{ b.book_id }}" data-title="{{ b.title }}" data-author="{{ b.author_name or 'Unknown author' }}" data-section="{{ b.section_name or 'No section' }}" data-edition="{{ b.edition or '-' }}" data-isbn="{{ b.isbn or '-' }}" data-pages="{{ b.no_of_pages or '-' }}" data-lang="{{ b.book_language or '-' }}" data-free="{{ b.free_copies }}" data-total="{{ b.total_copies }}" {% if reading %}data-next="{{ b.next }}"{% else %}data-holders="{{ b.holders|tojson|forceescape }}"{% endif %}
+      aria-label="Open {{ b.title }}, {{ b.free_copies }} of {{ b.total_copies }} copies on the shelf"><span>{{ b.title }}</span><b>{{ b.free_copies }}/{{ b.total_copies }}</b></button></li>
+    {% else %}<li class="none">This shelf is empty.{% if not reading %} Add a book, or bring in a whole list from Excel.{% endif %}</li>{% endfor %}
+    {% if books %}<li class="end" aria-hidden="true"></li>{% endif %}
+    {% if books and pg.total <= 10 %}<li class="break" aria-hidden="true"></li><li class="decor" aria-hidden="true"><img src="{{ url_for('static', filename='art/globe.webp') }}" alt="" width="170" height="205"></li>
+<li class="decor push" aria-hidden="true"><img src="{{ url_for('static', filename='art/plant.webp') }}" alt="" width="142" height="207"></li>{% endif %}
+  </ul>
+</div>
+<div class="under panel">{{ ui.pages(pg, 'Shelf', {'category_id': case.id, 'section': section, 'letter': letter or none}) }}<p class="hint">Choose a book to open it. A dashed outline means every copy is out.</p></div>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Give a book{% endblock %}
+{% block body %}
+<h1>Give a book</h1>
+<form method="post" id="give">
+<input type="hidden" name="token" value="{{ token }}">
+<div class="cols">
+  <fieldset data-pick="member" {% if who %}data-id="{{ who.member_id }}" data-name="{{ who.full_name }}"{% endif %}><legend>Who is taking it?</legend>
+    <input type="search" placeholder="Type a member name" aria-label="Search members" autocomplete="off"><ul class="picks"></ul></fieldset>
+  <fieldset data-pick="book" {% if what %}data-id="{{ what.book_id }}" data-name="{{ what.title }}"{% endif %}><legend>Which book?</legend>
+    <input type="search" placeholder="Type a title, author or ISBN" aria-label="Search books" autocomplete="off"><ul class="picks"></ul></fieldset>
+</div>
+<div class="bar"><p id="summary" data-due="{{ due }}" data-max="{{ rules.max_books }}" aria-live="polite">Choose a member and a book.</p>
+  <label>Given by <input name="staff" value="{{ staff }}" maxlength="100" required></label>
+  <button class="btn" disabled>Give book</button></div>
+</form>
+{% endblock %}

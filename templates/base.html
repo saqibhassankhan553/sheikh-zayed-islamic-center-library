@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Library{% endblock %} | {{ centre }} Library</title>
+<link rel="icon" href="{{ url_for('static', filename='library.ico') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body data-look="{{ look }}" class="p-{{ request.endpoint or 'none' }}">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="topin">
+  <a class="brand" href="{{ url_for('reader' if reading else 'dashboard') }}">{% if logo %}<img src="{{ url_for('static', filename=logo.name, v=logo_age) }}" alt="SZIC">{% else %}<svg viewBox="0 0 100 100" role="img" aria-label="SZIC"><circle cx="50" cy="50" r="49" fill="#143a7b"/><circle cx="50" cy="50" r="44.500" fill="none" stroke="#f5b82e" stroke-width="2.200"/><path d="M50 27C42 20 31 19 22 22V47C31 44 42 45 50 52 58 45 69 44 78 47V22C69 19 58 20 50 27Z" fill="#fff"/><path d="M50 27V52" stroke="#143a7b" stroke-width="2.200"/><path d="M28 29c6-1 11 0 16 3M28 36c6-1 11 0 16 3M72 29c-6-1-11 0-16 3M72 36c-6-1-11 0-16 3" stroke="#8fa9d6" stroke-width="1.800" fill="none"/><text x="50" y="74" text-anchor="middle" font-size="22" font-weight="800" fill="#f5b82e" letter-spacing="1">SZIC</text></svg>{% endif %}<span>{{ centre }} Library<small lang="ur" dir="rtl">{{ centre_urdu }}</small></span></a>
+  {% if reading %}<span class="gap"></span><button type="button" class="btn small plain" data-open="reader-off">Librarian</button>{% else %}<nav aria-label="Main">
+    {% for ep, label in [('dashboard','Home'),('books','Books'),('members','Members'),('loans','Loans'),('reports','Reports')] %}
+    <a href="{{ url_for(ep) }}" {% if request.endpoint == ep or (ep == 'members' and request.endpoint in ('member','edit_member')) or (ep == 'books' and request.endpoint in ('subject','import_books','edit_book')) %}aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+  <button type="button" class="btn small plain" data-open="reader-on">Reader screen</button>
+  <a class="btn give" href="{{ url_for('issue') }}">Give a book</a>{% endif %}
+</div></header>
+{% for kind, msg in get_flashed_messages(with_categories=true) %}
+<div class="flash {{ kind }}" role="status"><p>{{ msg }}</p><button type="button" data-dismiss>Close</button></div>
+{% endfor %}
+<main id="main">{% block body %}{% endblock %}</main>
+<footer>{% if not reading %}<form method="post" action="{{ url_for('close_library') }}"><input type="hidden" name="token" value="{{ token }}"><button>Close the library</button></form>{% endif %}<p class="maker">Made by {{ maker }}. Contact: <a href="mailto:{{ maker_phone }}">{{ maker_phone }}</a></p></footer>
+
+{% if reading %}
+<dialog id="reader-off" aria-labelledby="ro"><form method="post" action="{{ url_for('reader_end') }}">
+  <h2 id="ro">Back to the librarian's desk</h2><input type="hidden" name="token" value="{{ token }}">
+  <div class="fields"><label class="wide">PIN <input name="pin" type="password" inputmode="numeric" autocomplete="off" required></label></div>
+  <div class="row"><button class="btn">Open the desk</button><button type="button" class="btn plain" data-close>Cancel</button></div></form></dialog>
+{% else %}
+<dialog id="look" aria-labelledby="lk"><form method="post" action="{{ url_for('change_look') }}">
+  <h2 id="lk">Background and logo</h2><input type="hidden" name="token" value="{{ token }}">
+  <div class="looks">{% for key, label in looks.items() %}<button name="name" value="{{ key }}" class="look-{{ key }}" {% if key == look %}aria-current="true"{% endif %}><i></i>{{ label }}</button>{% endfor %}</div>
+  </form>
+  <form method="post" action="{{ url_for('change_logo') }}" enctype="multipart/form-data" class="logoform"><input type="hidden" name="token" value="{{ token }}">
+  <label>Official logo (PNG or JPG) <input type="file" name="logo" accept="image/png,image/jpeg,image/webp" required></label>
+  <div class="row"><button class="btn">Use this logo</button><button type="button" class="btn plain" data-close>Close</button></div></form></dialog>
+<dialog id="reader-on" aria-labelledby="rn"><form method="post" action="{{ url_for('reader_start') }}">
+  <h2 id="rn">Start the reader screen</h2><input type="hidden" name="token" value="{{ token }}">
+  <p>Students can look through the bookcases and search for books. They cannot see member names or change anything.</p>
+  <div class="fields"><label class="wide">Choose a PIN of 4 to 8 digits. You need it to come back to the desk. <input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4,8}" autocomplete="off" required></label></div>
+  <div class="row"><button class="btn">Start reader screen</button><button type="button" class="btn plain" data-close>Cancel</button></div></form></dialog>
+{% endif %}
+<dialog id="take-back" aria-labelledby="tb-title">
+  <form method="post">
+    <input type="hidden" name="token" value="{{ token }}"><input type="hidden" name="back"><input type="hidden" name="back_id">
+    <h2 id="tb-title"></h2>
+    <p class="who"></p>
+    <p class="fine"></p>
+    <div class="row"><button class="btn">Take back</button><button type="button" class="btn plain" data-close>Cancel</button></div>
+  </form>
+</dialog>
+<dialog id="renew" aria-labelledby="rw"><form method="post">
+  <input type="hidden" name="token" value="{{ token }}"><input type="hidden" name="back"><input type="hidden" name="back_id">
+  <h2 id="rw">Renew this membership?</h2><p class="who"></p><p>It will be valid for 12 more months. The old dates go to the history.</p>
+  <div class="row"><button class="btn">Renew</button><button type="button" class="btn plain" data-close>Cancel</button></div></form></dialog>
+<dialog id="book-card" class="lift" aria-labelledby="bc-title">
+  <div class="book">
+    <div class="page right">
+      <h2 id="bc-title"></h2><p class="who"></p><dl></dl>
+      <p class="held-small"></p>
+      <div class="row">{% if not reading %}<a class="btn small">Give this book</a>
+      <form method="post"><input type="hidden" name="token" value="{{ token }}"><button class="btn small plain">Add a copy</button></form>
+      <a class="btn small plain" data-edit>Correct details</a>{% endif %}
+      <button type="button" class="btn small plain" data-putback>Put it back</button></div>
+    </div>
+    <div class="cover">
+      <div class="front" aria-hidden="true"><strong></strong><span></span></div>
+      <div class="page left"><h3>{{ "How to get it" if reading else "Who has it now" }}</h3><ul class="held"></ul></div>
+    </div>
+  </div>
+</dialog>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% block script %}{% endblock %}
+</body>
+</html>

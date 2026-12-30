@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block body %}
+<h1>Reports</h1>
+<p class="sum">{{ lent|n }} book{{ '' if lent == 1 else 's' }} given in the last 12 months. Fines charged so far: Rs {{ fines|n }}.</p>
+<figure><figcaption>Books given each month</figcaption>
+  {% set top_month = [per_month|map(attribute='n')|max, 1]|max %}
+  <ol class="months">{% for m in per_month %}<li tabindex="0" data-tip="{{ m.full }}: {{ m.n|n }}" aria-label="{{ m.full }}, {{ m.n }}"><b>{{ m.n|n if m.n else '' }}</b><i style="height:{{ (150 * m.n / top_month)|round }}px"></i><span>{{ m.name }}</span></li>{% endfor %}</ol></figure>
+<div class="cols">
+  <figure><figcaption>Books in each subject</figcaption>
+    {% set most = [subjects|map(attribute='n')|max if subjects else 0, 1]|max %}
+    <ul class="hbars">{% for s in subjects %}<li><a href="{{ url_for('subject', category_id=s.id) }}">{{ s.name }}</a><span><i style="width:{{ (100 * s.n / most)|round(1) }}%"></i></span><b>{{ s.n|n }}</b></li>{% endfor %}</ul></figure>
+  <figure><figcaption>Most given books</figcaption>
+    {% if top %}<ul class="hbars">{% for t in top %}<li><span class="nm">{{ t.title }}</span><span><i style="width:{{ (100 * t.n / top[0].n)|round(1) }}%"></i></span><b>{{ t.n|n }}</b></li>{% endfor %}</ul>{% else %}<p class="empty">No book has been given yet.</p>{% endif %}</figure>
+</div>
+<h2>Files for Excel and Power BI</h2>
+<ul class="list">{% for name, text in [('loans','Every issue and return, with due date, late days and fine'),('books','Every title with author, section, subject and copies'),('members','Every member with membership type, end date and status')] %}
+  <li><div><strong>library_{{ name }}.csv</strong><small>{{ text }}</small></div><a class="btn small plain" href="{{ url_for('export', name=name) }}">Download</a></li>{% endfor %}</ul>
+{% endblock %}

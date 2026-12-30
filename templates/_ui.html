@@ -1,0 +1,32 @@
+{% macro hall(subjects, first=true) %}
+<div class="stage">
+  {% set lines = (subjects|length + 4) // 5 %}{% for group in subjects|batch([(subjects|length + lines - 1) // (lines or 1), 1]|max) %}
+  <div class="aisle" style="--n:{{ group|length }}">
+    {% for c in group %}
+    <a class="stand tone{{ c.tone }}" href="{{ url_for('subject', category_id=c.id) }}" aria-label="{{ c.name }}, {{ c.n|n }} book{{ '' if c.n == 1 else 's' }}">
+      <span class="case"><img src="{{ url_for('static', filename='art/case%d.webp' % c.tone) }}" alt="" width="780" height="1230"><strong>{{ c.name }}</strong></span>
+      <small>{% if c.n %}{{ c.n|n }} book{{ '' if c.n == 1 else 's' }}{% else %}No books yet{% endif %}</small>
+    </a>
+    {% endfor %}
+    <img class="ladder" src="{{ url_for('static', filename='art/ladder.webp') }}" alt="">
+  </div>
+  {% endfor %}
+</div>
+{% endmacro %}
+
+{% macro pages(pg, noun, args) %}
+{% if pg and pg.pages > 1 %}
+<nav class="pages" aria-label="Pages">
+  {% if pg.page > 1 %}<a class="btn small plain" rel="prev" href="{{ url_for(request.endpoint, page=pg.page-1, **args) }}">Previous</a>{% endif %}
+  <span>{{ noun }} {{ pg.page|n }} of {{ pg.pages|n }}</span>
+  {% if pg.page < pg.pages %}<a class="btn small" rel="next" href="{{ url_for(request.endpoint, page=pg.page+1, **args) }}">Next</a>{% endif %}
+</nav>{% endif %}
+{% endmacro %}
+
+{% macro return_btn(r, back, back_id='') %}
+<button type="button" class="btn small" data-return="{{ url_for('return_book', issue_id=r.issue_id) }}" data-title="{{ r.title }}" data-member="{{ r.full_name }}" data-late="{{ r.late_days }}" data-fine="{{ r.fine }}" data-back="{{ back }}" data-backid="{{ back_id }}">Take back</button>
+{% endmacro %}
+
+{% macro renew_btn(m, back, back_id='') %}
+<button type="button" class="btn small plain" data-renew="{{ url_for('renew', membership_id=m.membership_id) }}" data-member="{{ m.full_name }}" data-back="{{ back }}" data-backid="{{ back_id }}">Renew</button>
+{% endmacro %}

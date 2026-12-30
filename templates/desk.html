@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% import "_ui.html" as ui with context %}
+{% block title %}Home{% endblock %}
+{% block body %}
+<div class="hall">
+  <section class="hero">
+    <h1><label for="find">Find a book or a member</label></h1>
+    <div class="findbox"><input id="find" type="search" autocomplete="off" placeholder="Type a title, author, ISBN or member name"><ul id="found" class="found" aria-live="polite"></ul></div>
+    <div class="quick"><a href="{{ url_for('issue') }}">Give a book</a><a href="{{ url_for('loans') }}">Take a book back{% if out %} <b>{{ out|length|n }} out</b>{% endif %}</a><a href="{{ url_for('books', add='book') }}">Add a book</a><a href="{{ url_for('members', add='member') }}">Add a member</a><a href="{{ url_for('books', add='section') }}">New subject</a><button type="button" data-open="look">Background and logo</button></div>
+  </section>
+  {{ ui.hall(subjects) }}
+</div>
+<div class="sheet"><p class="sum">{{ copies.free|n }} of {{ copies.total|n }} copies are on the shelves. {% if late %}<a class="red" href="{{ url_for('loans', show='overdue') }}">{{ late|length|n }} {{ 'is' if late|length == 1 else 'are' }} overdue</a>.{% else %}Nothing is overdue.{% endif %}</p>
+<div class="cols">
+  <section>
+    <h2>Books to get back</h2>
+    {% if out %}<ul class="list">
+      {% for r in out[:6] %}
+      <li><div><a href="{{ url_for('member', member_id=r.member_id) }}">{{ r.full_name }}</a> has <strong>{{ r.title }}</strong><small class="{{ 'red' if r.late_days }}">{% if r.late_days %}{{ r.late_days }} days late, fine Rs {{ r.fine|n }}{% else %}Due {{ r.due_date|d }}{% endif %}</small></div>{{ ui.return_btn(r, 'dashboard') }}</li>
+      {% endfor %}
+    </ul>{% if out|length > 6 %}<p><a href="{{ url_for('loans') }}">See all {{ out|length|n }}</a></p>{% endif %}{% else %}<p class="empty">Every book is on the shelf.</p>{% endif %}
+  </section>
+  <section>
+    <h2>Memberships to renew</h2>
+    {% if expiring %}<ul class="list">
+      {% for m in expiring %}
+      <li><div><a href="{{ url_for('member', member_id=m.member_id) }}">{{ m.full_name }}</a><small class="{{ 'red' if m.days_left < 0 }}">{% if m.days_left < 0 %}Ended {{ m.end_date|d }}{% elif m.days_left == 0 %}Ends today{% elif m.days_left == 1 %}Ends tomorrow{% else %}Ends {{ m.end_date|d }}{% endif %}</small></div>{{ ui.renew_btn(m, 'dashboard') }}</li>
+      {% endfor %}
+    </ul>{% else %}<p class="empty">No membership ends in the next 30 days.</p>{% endif %}
+  </section>
+</div>
+</div>
+{% endblock %}

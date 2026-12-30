@@ -1,0 +1,40 @@
+{% extends "base.html" %}{% import "_ui.html" as ui with context %}
+{% block title %}Books{% endblock %}
+{% block body %}
+<div class="head"><h1>Books</h1><div class="row"><button type="button" class="btn" data-open="new-book">Add a book</button><a class="btn plain" href="{{ url_for('import_books') }}">Add many from Excel</a><button type="button" class="btn plain" data-open="new-section">New subject or section</button></div></div>
+<form class="search" method="get"><input type="search" name="q" value="{{ q }}" placeholder="Title, author or ISBN" aria-label="Search books">
+<select name="section" aria-label="Section"><option value="">Every section</option>{% for s in sections %}<option value="{{ s.section_id }}" {% if s.section_id == section %}selected{% endif %}>{{ s.section_name }}</option>{% endfor %}</select><button class="btn plain">Search</button>{% if q or section %}<a href="{{ url_for('books') }}">Clear</a>{% endif %}</form>
+{% if books %}
+<p class="hint">{{ pg.first|n }} to {{ pg.last|n }} of {{ pg.total|n }} books</p>
+<div class="scroll"><table>
+  <tr><th>Title</th><th>Author</th><th>Section</th><th>ISBN</th><th class="num">On the shelf</th><th></th></tr>
+  {% for b in books %}
+  <tr class="tone{{ b.tone }}"><td class="cl"><a href="{{ url_for('on_shelf', book_id=b.book_id) }}"><strong>{{ b.title }}</strong></a><small>{{ b.edition or '' }}</small></td><td>{{ b.author_name or '-' }}</td><td>{{ b.section_name or '-' }}<small>{{ b.category_name or '' }}</small></td><td>{{ b.isbn or '-' }}</td><td class="num {{ '' if b.free_copies else 'red' }}">{{ b.free_copies }} of {{ b.total_copies }}</td><td class="act">{% if b.free_copies %}<a class="btn small plain" href="{{ url_for('issue', book=b.book_id) }}">Give</a>{% endif %} <a class="quiet" href="{{ url_for('edit_book', book_id=b.book_id) }}" aria-label="Correct details of {{ b.title }}">Correct</a></td></tr>
+  {% endfor %}
+</table></div>
+{{ ui.pages(pg, 'Page', {'q': q or none, 'section': section}) }}
+{% else %}<p class="empty">No book matches. Check the spelling, or add it as a new book.</p>{% endif %}
+
+<dialog id="new-section" {% if add == 'section' %}data-start{% endif %} aria-labelledby="ns"><form method="post" action="{{ url_for('add_section') }}">
+  <h2 id="ns">New subject or section</h2><input type="hidden" name="token" value="{{ token }}">
+  <p>Each subject gets its own bookcase. Sections are the parts inside it.</p>
+  <div class="fields"><label>Subject <input name="subject" list="subjects" maxlength="100" autocomplete="off" placeholder="Magazines" required><datalist id="subjects">{% for s in subjects if s.id %}<option value="{{ s.name }}">{% endfor %}</datalist></label>
+  <label>Section <input name="section_name" maxlength="100" placeholder="Monthly" required></label></div>
+  <p class="hint">Choose a subject from the list to add a section to it, or type a new name to add a bookcase.</p>
+  <div class="row"><button class="btn">Save</button><button type="button" class="btn plain" data-close>Cancel</button></div>
+</form></dialog>
+<dialog id="new-book" {% if add == 'book' %}data-start{% endif %} aria-labelledby="nb"><form method="post" action="{{ url_for('add_book') }}">
+  <h2 id="nb">Add a book</h2><input type="hidden" name="token" value="{{ token }}">
+  <div class="fields">
+  <label class="wide">Title <input name="title" maxlength="200" required></label>
+  <label>Author <input name="author" list="authors" maxlength="100" autocomplete="off" required><datalist id="authors">{% for a in authors %}<option value="{{ a.author_name }}">{% endfor %}</datalist></label>
+  <label>Section <select name="section_id" required>{% for s in sections %}<option value="{{ s.section_id }}" {% if s.section_id == section %}selected{% endif %}>{{ s.section_name }}{% if s.category_name %} ({{ s.category_name }}){% endif %}</option>{% endfor %}</select></label>
+  <label>ISBN (empty for a magazine) <input name="isbn" maxlength="50"></label>
+  <label>Number of copies <input name="copies" type="number" min="1" max="50" value="2" required></label>
+  <label>Edition or issue (optional) <input name="edition" maxlength="50" placeholder="2nd, or January 2027"></label>
+  <label>Pages (optional) <input name="pages" type="number" min="1"></label>
+  <label>Language <input name="language" value="English" maxlength="30"></label></div>
+  <p class="hint">The section decides the bookcase. The book goes to its A to Z place by itself, and a new author is saved too.</p>
+  <div class="row"><button class="btn">Add book</button><button type="button" class="btn plain" data-close>Cancel</button></div>
+</form></dialog>
+{% endblock %}

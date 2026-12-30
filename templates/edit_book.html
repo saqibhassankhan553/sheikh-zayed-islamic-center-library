@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Correct a book{% endblock %}
+{% block body %}
+<h1>Correct the details</h1>
+<form method="post" class="narrow"><input type="hidden" name="token" value="{{ token }}">
+  <div class="fields">
+  <label class="wide">Title <input name="title" maxlength="200" value="{{ b.title or '' }}" required></label>
+  <label>Author <input name="author" list="authors" maxlength="100" value="{{ b.author_name or '' }}" autocomplete="off" required><datalist id="authors">{% for a in authors %}<option value="{{ a.author_name }}">{% endfor %}</datalist></label>
+  <label>Section <select name="section_id" required>{% for s in sections %}<option value="{{ s.section_id }}" {% if s.section_id == b.section_id %}selected{% endif %}>{{ s.section_name }}{% if s.category_name %} ({{ s.category_name }}){% endif %}</option>{% endfor %}</select></label>
+  <label>ISBN (empty for a magazine) <input name="isbn" maxlength="50" value="{{ b.isbn or '' }}"></label>
+  <label>Edition or issue <input name="edition" maxlength="50" value="{{ b.edition or '' }}"></label>
+  <label>Pages <input name="pages" type="number" min="1" value="{{ b.no_of_pages or '' }}"></label>
+  <label>Language <input name="language" maxlength="30" value="{{ b.book_language or '' }}"></label></div>
+  <p class="hint">If you change the section or title, the book moves to its new place by itself.</p>
+  <div class="row"><button class="btn">Save changes</button><a class="btn plain" href="{{ url_for('on_shelf', book_id=b.book_id) }}">Cancel</a></div>
+</form>
+<section class="danger"><h2>Added by mistake?</h2>
+{% if loans %}<p>This book has been given {{ loans }} time{{ '' if loans == 1 else 's' }}, so it stays in the records.</p>
+{% else %}<p>You can remove it, because no member has ever taken it.</p><button type="button" class="btn small plain" data-open="remove">Remove this book</button>
+<dialog id="remove" aria-labelledby="rm"><form method="post" action="{{ url_for('remove_book', book_id=b.book_id) }}"><input type="hidden" name="token" value="{{ token }}">
+<h2 id="rm">Remove {{ b.title }}?</h2><p>The book and all its copies leave the library. You cannot undo this.</p>
+<div class="row"><button class="btn red-btn">Remove book</button><button type="button" class="btn plain" data-close>Keep it</button></div></form></dialog>{% endif %}</section>
+{% endblock %}

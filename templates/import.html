@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Add many books{% endblock %}
+{% block body %}
+<h1>Add many books from Excel</h1>
+{% if result %}<div class="flash-box {{ 'good' if result.added else 'bad' }}"><strong>{{ result.added|n }} book{{ '' if result.added == 1 else 's' }} added to the shelves.</strong>{% if result.skipped %} {{ result.skipped|length|n }} line{{ ' was' if result.skipped|length == 1 else 's were' }} not added. Correct them in Excel and send only those lines again.{% endif %}</div>
+{% if result.skipped %}<div class="scroll"><table><tr><th class="num">Line</th><th>Title</th><th>What to correct</th></tr>{% for r in result.skipped[:200] %}<tr><td class="num">{{ r.line }}</td><td>{{ r.title }}</td><td>{{ r.why }}</td></tr>{% endfor %}</table></div>{% if result.skipped|length > 200 %}<p class="hint">Showing the first 200 lines.</p>{% endif %}{% endif %}{% endif %}
+<div class="cols">
+<section><h2>Three steps</h2>
+<ol class="steps">
+  <li><strong>Get the ready file.</strong> It already has the right column names. <a href="{{ url_for('import_format') }}">Download book_list.csv</a></li>
+  <li><strong>Fill it in Excel.</strong> One book on each line. Title, author and section are needed, the rest can be empty. Save it as "CSV UTF-8 (Comma delimited)", so Urdu titles stay correct.</li>
+  <li><strong>Send it here.</strong>
+    <form method="post" enctype="multipart/form-data" class="row"><input type="hidden" name="token" value="{{ token }}"><input type="file" name="list" accept=".csv,text/csv" aria-label="CSV file" required><button class="btn">Add these books</button></form></li>
+</ol></section>
+<section><h2>Section names you can use</h2><p>The section sends each book to its bookcase.</p>
+<ul class="list">{% for s in sections %}<li><strong>{{ s.section_name }}</strong><span class="hint">{{ s.category_name or 'No subject' }}</span></li>{% endfor %}</ul></section>
+</div>
+{% endblock %}

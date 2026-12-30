@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% import "_ui.html" as ui with context %}
+{% block title %}Loans{% endblock %}
+{% block body %}
+<h1>Loans</h1>
+<p class="tabs">{% for key, label in [('open','With members'),('overdue','Overdue'),('all','Full history')] %}<a href="{{ url_for('loans', show=key) }}" {% if show == key %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</p>
+{% if loans %}
+{% if show != 'all' and loans|length > 5 %}<div class="search"><input type="search" data-filter="loan-rows" placeholder="Type a member or book name" aria-label="Find a loan"></div>{% endif %}
+<div class="scroll"><table id="loan-rows">
+  <tr><th>Book</th><th>Member</th><th>Given</th><th>Due</th>{% if show == 'all' %}<th>Returned</th>{% endif %}<th>Status</th><th class="num">Fine</th><th></th></tr>
+  {% for r in loans %}
+  <tr><td><strong>{{ r.title }}</strong><small>Copy {{ r.copy_number }}</small></td><td><a href="{{ url_for('member', member_id=r.member_id) }}">{{ r.full_name }}</a></td><td>{{ r.issue_date|d }}</td><td>{{ r.due_date|d }}</td>{% if show == 'all' %}<td>{{ r.return_date|d }}</td>{% endif %}<td><span class="tag {{ {"Overdue":"late","Issued":"out"}.get(r.state, "ok") }}">{{ "%d days late"|format(r.late_days) if r.late_days > 1 else "1 day late" if r.late_days else "With member" if r.state == "Issued" else "Returned" }}</span></td><td class="num {{ 'red' if r.late_days }}">{{ 'Rs ' ~ (r.fine|n) if r.fine else '-' }}</td><td class="act">{% if not r.return_date %}{{ ui.return_btn(r, 'loans') }}{% endif %}</td></tr>
+  {% endfor %}
+</table></div>
+{{ ui.pages(pg, 'Page', {'show': show}) }}
+{% else %}<p class="empty">{{ 'No book is overdue.' if show == 'overdue' else 'No books are out. Use "Give a book" to start.' }}</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Database error{% endblock %}
+{% block body %}
+{% if missing %}<h1>This page is not in the library</h1><p>The book, member or subject may have been removed.</p><p><a class="btn" href="{{ url_for('reader' if reading else 'dashboard') }}">Go to the home page</a></p>{% else %}<h1>The database could not answer</h1>
+<p class="flash bad">{{ message }}</p>
+<p>Check that Oracle is running, then reload this page.</p>{% endif %}
+{% endblock %}

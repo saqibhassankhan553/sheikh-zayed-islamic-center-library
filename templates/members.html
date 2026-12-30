@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% import "_ui.html" as ui with context %}
+{% block title %}Members{% endblock %}
+{% block body %}
+<div class="head"><h1>Members</h1><button type="button" class="btn" data-open="new-member">Add a member</button></div>
+<form class="search" method="get"><input type="search" name="q" value="{{ q }}" placeholder="Search by name" aria-label="Search members"><button class="btn plain">Search</button>{% if q %}<a href="{{ url_for('members') }}">Clear</a>{% endif %}</form>
+{% if members %}<ul class="cards" id="cards">
+  {% for m in members %}
+  <li><a class="card {{ (m.membership_type or "none")|lower|replace(" ","-") }}" href="{{ url_for('member', member_id=m.member_id) }}"><i class="who-mark" aria-hidden="true">{{ (m.full_name or "?")[0]|upper }}</i><strong>{{ m.full_name }}</strong><span>{{ m.membership_type or 'No membership' }}</span><small class="{{ '' if m.active else 'off' }}">{% if m.active %}Valid until {{ m.end_date|d }}{% else %}Not active{% endif %}</small><em>No. {{ '%04d' % m.member_id }}</em></a></li>
+  {% endfor %}
+</ul>{{ ui.pages(pg, 'Page', {'q': q or none}) }}{% else %}<p class="empty">{{ 'No member has that name.' if q else 'No members yet. Add the first one to start giving books.' }}</p>{% endif %}
+<dialog id="new-member" {% if request.args.get("add") %}data-start{% endif %} aria-labelledby="nm"><form method="post" action="{{ url_for('add_member') }}">
+  <h2 id="nm">Add a member</h2><input type="hidden" name="token" value="{{ token }}">
+  <div class="fields">
+  <label class="wide">Full name <input name="full_name" maxlength="100" required></label>
+  <label>CNIC <input name="cnic" maxlength="20" placeholder="12345-1234567-1" required></label>
+  <label>Contact number <input name="contact_no" maxlength="20" required></label>
+  <label>Gender <select name="gender"><option>Male</option><option>Female</option></select></label>
+  <label>Email (optional) <input name="email" type="email" maxlength="100"></label>
+  <label>Membership type <select name="membership_type_id" required>{% for t in types %}<option value="{{ t.membership_type_id }}">{{ t.membership_type }}</option>{% endfor %}</select></label>
+  <label>Category <select name="mem_category_id" required>{% for c in categories %}<option value="{{ c.mem_category_id }}">{{ c.membership_category }}</option>{% endfor %}</select></label>
+  <label class="wide">Address (optional) <input name="address" maxlength="250"></label></div>
+  <p class="hint">The membership starts today and lasts 12 months.</p>
+  <div class="row"><button class="btn">Add member</button><button type="button" class="btn plain" data-close>Cancel</button></div>
+</form></dialog>
+{% endblock %}

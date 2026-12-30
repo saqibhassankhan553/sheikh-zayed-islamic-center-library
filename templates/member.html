@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% import "_ui.html" as ui with context %}
+{% block title %}{{ m.full_name }}{% endblock %}
+{% block body %}
+<p><a href="{{ url_for('members') }}">All members</a></p>
+<div class="cols person">
+  <section>
+    <div class="card big {{ (m.membership_type or "none")|lower|replace(" ","-") }}"><i class="who-mark" aria-hidden="true">{{ (m.full_name or "?")[0]|upper }}</i><strong>{{ m.full_name }}</strong><span>{{ m.membership_type or 'No membership' }}</span><small class="{{ '' if m.active else 'off' }}">{% if m.active %}Valid until {{ m.end_date|d }}{% else %}Not active{% if m.end_date %}, ended {{ m.end_date|d }}{% endif %}{% endif %}</small><em>No. {{ '%04d' % m.member_id }}</em></div>
+    <p class="contact">{{ m.contact_no or 'No contact number' }}<br>{{ m.email or 'No email' }}<br>{{ m.address or '' }}</p>
+    <div class="row">{% if not m.why_not %}<a class="btn" href="{{ url_for('issue', member=m.member_id) }}">Give a book</a>{% endif %}{% if m.membership_id %}{{ ui.renew_btn(m, 'member', m.member_id) }}{% endif %}<a class="btn small plain" href="{{ url_for('edit_member', member_id=m.member_id) }}">Correct details</a></div>
+  </section>
+  <section>
+    <h1>Holding {{ holding }} of {{ rules.max_books }} books</h1>
+    {% if loans %}<ul class="list">
+      {% for r in loans %}
+      <li><div><strong>{{ r.title }}</strong><small class="{{ 'red' if r.late_days }}">{% if r.return_date %}Returned {{ r.return_date|d }}{% if r.fine %}, fine Rs {{ r.fine }}{% endif %}{% elif r.late_days %}{{ r.late_days }} days late, fine Rs {{ r.fine }}{% else %}Due {{ r.due_date|d }}{% endif %}</small></div>{% if not r.return_date %}{{ ui.return_btn(r, 'member', m.member_id) }}{% endif %}</li>
+      {% endfor %}
+    </ul>{% else %}<p class="empty">This member has not taken a book yet.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

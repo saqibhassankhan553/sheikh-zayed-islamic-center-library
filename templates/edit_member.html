@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Correct a member{% endblock %}
+{% block body %}
+<h1>Correct the details</h1>
+<form method="post" class="narrow"><input type="hidden" name="token" value="{{ token }}">
+  <div class="fields">
+  <label class="wide">Full name <input name="full_name" maxlength="100" value="{{ m.full_name or '' }}" required></label>
+  <label>Contact number <input name="contact_no" maxlength="20" value="{{ m.contact_no or '' }}" required></label>
+  <label>Gender <select name="gender">{% for g in ('Male','Female') %}<option {% if m.gender == g %}selected{% endif %}>{{ g }}</option>{% endfor %}</select></label>
+  <label>Email <input name="email" type="email" maxlength="100" value="{{ m.email or '' }}"></label>
+  <label class="wide">Address <input name="address" maxlength="250" value="{{ m.address or '' }}"></label></div>
+  <div class="row"><button class="btn">Save changes</button><a class="btn plain" href="{{ url_for('member', member_id=m.member_id) }}">Cancel</a></div>
+</form>
+{% endblock %}
