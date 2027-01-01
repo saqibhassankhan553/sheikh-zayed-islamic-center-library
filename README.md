@@ -24,6 +24,7 @@ The pictures show sample data.
 | Part | Used for |
 |---|---|
 | Oracle 19c | Books, copies, members, memberships and loans |
+| SQL (`sql/library_tables.sql`) | 11 tables with their links, ID numbers, and the membership lists |
 | PL/SQL (`sql/library_rules.sql`) | Every rule: 3-book limit, active membership, no double issue, fines, renewal |
 | Python, Flask and python-oracledb | The web application, with bind variables and page-by-page loading |
 | HTML, CSS and JavaScript | The interface, with no outside libraries |
@@ -32,11 +33,12 @@ The rules live in the database, so they hold for every program that uses it.
 
 ## Run it
 
-You need Windows, Python, and an Oracle database with the library tables.
+You need Windows, Python, and an Oracle 19c database with an empty user called `library`.
 
-1. Run `sql/library_rules.sql` as the library user.
-2. Double-click `start.bat`. The first start prepares the app and puts **SZIC Library** on the desktop.
-3. Type the Oracle password in the page that opens.
+1. Sign in to SQL*Plus as the library user and run `sql/library_tables.sql`. It makes the tables.
+2. Run `sql/library_rules.sql`. It adds the library rules.
+3. Double-click `start.bat`. The first start prepares the app and puts **SZIC Library** on the desktop.
+4. Type the Oracle password in the page that opens.
 
 ## Author
 
